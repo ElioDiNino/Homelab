@@ -27,6 +27,7 @@ services:
       GOTIFY_OIDC_AUTO_REDIRECT: true
       GOTIFY_OIDC_IDP_NAME: Pocket ID
       GOTIFY_REGISTRATION: false
+      GOTIFY_MCP_ENABLED: false
     networks:
       - proxy-internal
     labels:
