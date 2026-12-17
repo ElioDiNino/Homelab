@@ -38,11 +38,16 @@ services:
       OAUTH_ISSUER_URL: https://id.${INTERNAL_DOMAIN:?error}/.well-known/openid-configuration
       OAUTH_CLIENT_ID: ${AIRTRAIL_OAUTH_CLIENT_ID:?error}
       OAUTH_CLIENT_SECRET: ${AIRTRAIL_OAUTH_CLIENT_SECRET:?error}
-      OAUTH_SCOPE: openid profile
+      OAUTH_SCOPE: openid profile groups
       OAUTH_AUTO_REGISTER: true
       OAUTH_AUTO_LOGIN: true
       OAUTH_HIDE_PASSWORD_FORM: true
       OAUTH_BUTTON_TEXT: "Log in with Pocket ID"
+      OAUTH_SYNC_PICTURE: true
+      OAUTH_ALLOW_INSECURE_HTTP: false
+      OAUTH_ROLE_MAPPING_MODE: on_login
+      OAUTH_ROLE_CLAIM: groups
+      OAUTH_ROLE_MAPPINGS: admins=Administrator,users=User
       INTEGRATIONS_AERO_DATA_BOX_ENDPOINT: rapidapi
       INTEGRATIONS_AERO_DATA_BOX_KEY: ${AIRTRAIL_AERO_DATA_BOX_KEY:?error}
       INTEGRATIONS_AIRCRAFT_PHOTOS_ENABLED: true
