@@ -1,9 +1,10 @@
 services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2
+    image: ghcr.io/pocket-id/pocket-id:v3
     restart: always
     volumes:
       - data:/app/data
+      - cache:/app/cache
     healthcheck:
       test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 1m30s
@@ -17,9 +18,10 @@ services:
       APP_URL: "https://id.${INTERNAL_DOMAIN:?error}"
       TRUST_PROXY: 172.16.0.0/12
       ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+      ALLOW_INSECURE_CALLBACK_URLS: false
+      DISABLE_RATE_LIMITING: false
       MAXMIND_LICENSE_KEY_FILE: /run/secrets/maxmind_license_key
-      PUID: ${POCKET_ID_UID:?error}
-      PGID: ${POCKET_ID_GID:?error}
+      LOG_LEVEL: ${POCKET_ID_LOG_LEVEL:-info}
     networks:
       - proxy-internal
     labels:
@@ -42,6 +44,7 @@ secrets:
 
 volumes:
   data:
+  cache:
 
 networks:
   proxy-internal:
