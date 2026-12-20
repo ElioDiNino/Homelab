@@ -251,9 +251,23 @@ services:
 configs:
   external_caddyfile:
     content: |
+      {
+        servers {
+          trusted_proxies static 172.16.0.0/12
+          trusted_proxies_strict
+          client_ip_headers Cf-Connecting-Ip X-Forwarded-For
+        }
+      }
+
       (default_404) {
         handle {
           respond 404
+        }
+      }
+
+      (proxy) {
+        reverse_proxy {args[0]} {
+          header_up X-Forwarded-For {client_ip}
         }
       }
 
@@ -261,7 +275,7 @@ configs:
         handle_path /analytics/* {
           @plausible path /js/pa-*.js /api/event
           handle @plausible {
-            reverse_proxy plausible:8000
+            import proxy plausible:8000
           }
 
           import default_404
@@ -273,12 +287,12 @@ configs:
       {$$IMMICH_EXTERNAL_SUBDOMAIN}.{$$EXTERNAL_DOMAIN}:80 {
         @upload path /upload/*
         handle @upload {
-          reverse_proxy immich-public-proxy-upload:3000
+          import proxy immich-public-proxy-upload:3000
         }
 
         @share path /share/*
         handle @share {
-          reverse_proxy immich-public-proxy:3000
+          import proxy immich-public-proxy:3000
         }
 
         handle {
@@ -289,7 +303,7 @@ configs:
       {$$PINGVIN_SHARE_X_EXTERNAL_SUBDOMAIN}.{$$EXTERNAL_DOMAIN}:80 {
         @external path /upload/* /s/* /share/* /api/shares /api/shares/* /api/reverseShares/* /_next/data/* /_next/static/* /img/* /manifest.json /favicon.ico
         handle @external {
-          reverse_proxy pingvin-share-x:3000
+          import proxy pingvin-share-x:3000
         }
 
         handle {
