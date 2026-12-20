@@ -27,6 +27,8 @@ x-environment-ipp: &environment-ipp
           "allowSlugLinks": false,
           "uploadUrl": "/upload",
           "shareCacheTime": 120,
+          "trustProxy": "172.16.0.0/12",
+          "unlockRateLimit": 10,
           "showMetadata": {
             "description": {
               "caption": true,
@@ -72,6 +74,7 @@ x-environment-ipp: &environment-ipp
             "mobileArrows": false,
             "showDownload": true,
             "autoPlayVideos": false,
+            "panorama": true,
             "options": {}
           },
           "upload": {
