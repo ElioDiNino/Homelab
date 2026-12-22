@@ -204,7 +204,7 @@ services:
       diun.watch_mode: tag
 
   database:
-    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     <<: *restart_policy
     volumes:
       - db-data:/var/lib/postgresql/data
