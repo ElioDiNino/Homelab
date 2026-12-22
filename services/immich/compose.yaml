@@ -110,7 +110,7 @@ x-ipp-base: &ipp-base
 
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3
+    image: ghcr.io/immich-app/immich-server:v4
     <<: *restart_policy
     depends_on:
       - redis
@@ -120,6 +120,7 @@ services:
     #   service: quicksync
     volumes:
       - uploads:/data
+      - cache:/cache
       - /etc/localtime:/etc/localtime:ro
     healthcheck:
       disable: false
@@ -173,14 +174,12 @@ services:
       test: curl -sf -m 4 http://localhost:3000/healthcheck -o /dev/null || exit 1
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3
+    image: ghcr.io/immich-app/immich-machine-learning:v4
     <<: *restart_policy
     volumes:
       - model-cache:/cache
     healthcheck:
       disable: false
-    environment:
-      MACHINE_LEARNING_MODEL_REVISION: v2
     networks:
       - outgoing
       - backend
@@ -192,7 +191,7 @@ services:
           memory: ${IMMICH_ML_MEMORY_LIMIT:?error}
 
   redis:
-    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
+    image: docker.io/valkey/valkey:9@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
     <<: *restart_policy
     healthcheck:
       test: valkey-cli -a '${IMMICH_CACHE_PASSWORD:?error}' ping | grep -q PONG || exit 1
@@ -205,7 +204,7 @@ services:
       diun.watch_mode: tag
 
   database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
     <<: *restart_policy
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -224,7 +223,7 @@ services:
       - backend
     labels:
       diun.enable: true
-      diun.include_tags: ^\d+-vectorchord[\d.]+-pgvectors[\d.]+$
+      diun.include_tags: ^\d+-vectorchord[\d.]+$
 
 secrets:
   db_name:
@@ -237,6 +236,7 @@ secrets:
 volumes:
   model-cache:
   db-data:
+  cache:
   uploads:
     driver: local
     driver_opts:
