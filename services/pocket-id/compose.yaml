@@ -14,14 +14,42 @@ services:
     secrets:
       - encryption_key
       - maxmind_license_key
+      - smtp_password
     environment:
       APP_URL: "https://id.${INTERNAL_DOMAIN:?error}"
-      TRUST_PROXY: 172.16.0.0/12
       ENCRYPTION_KEY_FILE: /run/secrets/encryption_key
+      TRUST_PROXY: 172.16.0.0/12
       ALLOW_INSECURE_CALLBACK_URLS: false
       DISABLE_RATE_LIMITING: false
       MAXMIND_LICENSE_KEY_FILE: /run/secrets/maxmind_license_key
       LOG_LEVEL: ${POCKET_ID_LOG_LEVEL:-info}
+
+      # UI configuration overrides
+      APP_NAME: ${POCKET_ID_APP_NAME:-Pocket ID}
+      HOME_PAGE_URL: /settings/account
+      ALLOW_OWN_ACCOUNT_EDIT: true
+      ENABLED_FEATURES: '["customClaims"]'
+      ALLOW_USER_SIGNUPS: disabled
+      SESSION_DURATION: 60
+      WEBAUTHN_USER_VERIFICATION: required
+      WEBAUTHN_ALLOW_SYNCED_PASSKEYS: true
+      WEBAUTHN_AUTHENTICATOR_ATTACHMENT: any
+      WEBAUTHN_ATTESTATION: none
+      EMAIL_LOGIN_CODES: disabled
+      EMAIL_LOGIN_CODES_FOR_ADMINS: false
+      DEVICE_LOGIN_ENABLED: true
+      SMTP_ENABLED: true
+      SMTP_HOST: ${SMTP_HOST_ADDR:?error}
+      SMTP_PORT: ${SMTP_HOST_PORT:?error}
+      SMTP_FROM: ${SMTP_EMAIL:?error}
+      SMTP_USER: ${SMTP_USER_NAME:?error}
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+      SMTP_TLS: ${SMTP_HOST_ENCRYPTION:?error}
+      SMTP_SKIP_CERT_VERIFY: false
+      REQUIRE_USER_EMAIL: true
+      EMAIL_VERIFICATION: optional
+      EMAILS_VERIFIED: true
+      AUTO_CREATE_CLIENT_SECRET: true
     networks:
       - proxy-internal
     labels:
@@ -41,6 +69,8 @@ secrets:
     environment: POCKET_ID_ENCRYPTION_KEY
   maxmind_license_key:
     environment: MAXMIND_LICENSE_KEY
+  smtp_password:
+    environment: SMTP_USER_PWD
 
 volumes:
   data:
